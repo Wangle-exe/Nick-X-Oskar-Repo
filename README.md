@@ -1,6 +1,3 @@
-
-# Nick And Oskar Project Snowfall
-
 import turtle
 import random
 
@@ -39,7 +36,6 @@ def show_score():
 
     # Change the score text
     score_text = "Score:"
-    
 
     board.write(
         score_text + str(score),
@@ -74,13 +70,17 @@ def start_screen():
 
 # Move the player left
 def move_left():
+    # Only allow movement while the game is actively running
     if started and not game_over:
+        # Prevent the player from moving past the left edge of the screen
         if player.xcor() > -270:
             player.setx(player.xcor() - 20)
 
 # Move the player right
 def move_right():
+    # Only allow movement while the game is actively running
     if started and not game_over:
+        # Prevent the player from moving past the right edge of the screen
         if player.xcor() < 270:
             player.setx(player.xcor() + 20)
 
@@ -138,21 +138,21 @@ def end_game():
 def game():
     global score
 
-    # Stop if the game is not active
+    # Stop the game loop if the game has not started or is over
     if game_over or not started:
         return
 
-    # Move each snowball down the screen
+    # Loop through each active snowball and move it down the screen
     for ball in snowballs[:]:
         ball.sety(ball.ycor() - 5)
 
-        # Check if the player hits a snowball
+        # End the game if the player collides with a snowball
         if player.distance(ball) < 30:
             end_game()
             wn.update()
             return
 
-        # Add a point when a snowball is dodged
+        # Remove the snowball and add a point if it passes the bottom edge
         if ball.ycor() < -280:
             ball.hideturtle()
             snowballs.remove(ball)
@@ -165,6 +165,7 @@ def game():
 
 # Create snowballs repeatedly
 def spawn():
+    # Spawn a new snowball every 1.2 seconds while the game is active
     if not game_over and started:
         make_snowball()
         wn.ontimer(spawn, 1200)
@@ -173,11 +174,11 @@ def spawn():
 def start_game():
     global score, game_over, started
 
-    # Prevent starting twice
+    # Prevent restarting if a game is already in progress
     if started and not game_over:
         return
 
-    # Remove old snowballs
+    # Loop through and hide all leftover snowballs from the previous round
     for ball in snowballs:
         ball.hideturtle()
 
@@ -200,6 +201,7 @@ def start_game():
 
 # Start the game when SPACE is pressed
 def space_pressed():
+    # Start a new game only if on the start screen or game over screen
     if not started or game_over:
         start_game()
 
@@ -210,3 +212,4 @@ wn.onkeypress(space_pressed, "space")
 start_screen()
 wn.update()
 wn.mainloop()
+
