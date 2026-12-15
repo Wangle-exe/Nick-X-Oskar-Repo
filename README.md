@@ -1,80 +1,192 @@
 # Nick-X-Oskar-Repo
 
+
 import turtle
+
 import random
+
 from pynput import keyboard
 
-# Create turtle screen
+# Screen
+
 wn = turtle.Screen()
-wn.title("Turtle Movement")
 
+wn.title("Winter Dodge Game")
 
+wn.bgcolor("lightblue")
 
-# Create turtle
-sprite = turtle.Turtle()
-sprite.speed(0)
-sprite.shape("turtle")
-sprite.penup()
+# Player
 
-sprite.setheading(90)
+player = turtle.Turtle()
 
-# Movement settings
-move_speed = 5
+player.shape("circle")
 
-# Track currently held keys
-keys_pressed = set()
+player.color("white")
 
-# Keyboard press detection
-def on_press(key):
+player.shapesize(2)
+
+player.penup()
+
+player.goto(0, -230)
+
+# Score
+
+score = 0
+
+board = turtle.Turtle()
+
+board.hideturtle()
+
+board.penup()
+
+board.goto(0, 250)
+
+def show_score():
+
+    board.clear()
+
+    board.write("Score: " + str(score),
+
+                align="center", font=("Arial", 20, "bold"))
+
+show_score()
+
+# Keyboard
+
+keys = set()
+
+def press(key):
+
     try:
-        keys_pressed.add(key.char.lower())
-    except AttributeError:
+
+        keys.add(key.char.lower())
+
+    except:
+
         pass
 
-# Keyboard release detection
-def on_release(key):
+def release(key):
+
     try:
-        keys_pressed.discard(key.char.lower())
-    except AttributeError:
+
+        keys.discard(key.char.lower())
+
+    except:
+
         pass
 
-# Start keyboard listener
-listener = keyboard.Listener(
-    on_press=on_press,
-    on_release=on_release
-)
+listener = keyboard.Listener(on_press=press, on_release=release)
+
 listener.start()
 
-# Continuous side-to-side movement
-def move():
-    x = sprite.xcor()
+# Snowballs
 
-    if 'a' in keys_pressed:
-        x -= move_speed
+snowballs = []
 
-    if 'd' in keys_pressed:
-        x += move_speed
+def make_snowball():
 
-    sprite.setx(x)
+    ball = turtle.Turtle()
 
-    # Repeat movement
-    wn.ontimer(move, 16)
+    ball.shape("circle")
 
-# Click event
-def stamp_turtle(x, y):
-    sprite.stamp()
+    ball.color("white")
 
-    new_color = (
-        random.random(),
-        random.random(),
-        random.random()
-    )
+    ball.penup()
 
-    sprite.pencolor(new_color)
-    sprite.color(new_color)
+    ball.goto(random.randint(-270, 270), 280)
 
-            # Start movement loop
-move()
+    snowballs.append(ball)
 
-# Keep window running
-wn.mainloop()
+# Game over
+
+game_over = False
+
+def end_game():
+
+    global game_over
+
+    game_over = True
+
+    board.goto(0, 0)
+
+    board.write("GAME OVER! Score: " + str(score),
+
+                align="center", font=("Arial", 20, "bold"))
+
+# Game movement
+
+def game():
+
+    global score
+
+    if game_over:
+
+        return
+
+    # Move player
+
+    if "a" in keys:
+
+        player.setx(player.xcor() - 7)
+
+    if "d" in keys:
+
+        player.setx(player.xcor() + 7)
+
+    # Stay inside screen
+
+    if player.xcor() > 280:
+
+        player.setx(280)
+
+    if player.xcor() < -280:
+
+        player.setx(-280)
+
+    # Move snowballs
+
+    for ball in snowballs[:]:
+
+        ball.sety(ball.ycor() - 5)
+
+        # Hit snowball
+
+        if player.distance(ball) < 30:
+
+            end_game()
+
+            return
+
+        # Dodge snowball
+
+        if ball.ycor() < -280:
+
+            ball.hideturtle()
+
+            snowballs.remove(ball)
+
+            score += 1
+
+            show_score()
+
+    wn.update()
+
+    wn.ontimer(game, 20)
+
+# Make snowballs appear
+
+def spawn():
+
+    if not game_over:
+
+        make_snowball()
+
+        wn.ontimer(spawn, 1200)
+
+wn.tracer(0)
+
+spawn()
+
+game()
+
+wn.mainloop
