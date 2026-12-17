@@ -52,7 +52,7 @@ def start_screen():
         align="center",
         font=("Arial", 30, "bold")
     )
-
+    #Instructions on how to play and start
     board.goto(0, 10)
     board.color("black")
     board.write(
@@ -89,7 +89,7 @@ wn.listen()
 wn.onkeypress(move_left, "a")
 wn.onkeypress(move_right, "d")
 
-# Create a list for the snowballs
+# Create a list for the snowballs that are already on the screen
 snowballs = []
 
 # Make a new falling snowball
@@ -118,7 +118,7 @@ def end_game():
         align="center",
         font=("Arial", 30, "bold")
     )
-
+    #Creates the text and background for score display
     board.goto(0, -20)
     board.color("black")
     board.write(
